@@ -5,7 +5,7 @@
 namespace Propagator{
 bool load_config(Config *config, const char *config_path);
 
-bool load_config_default(Config *config, Source *srcs, Receiver *recvs);
+bool load_config_default(Config *config);
 
 void initialize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver *recvs, Config *config);
 
