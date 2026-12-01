@@ -24,12 +24,12 @@ bool load_config_default(Config *config){
 	config->default_source_pos = true;
 	config->default_receiver = true;
 
+	print_config(config);
 	return true;
 }
 
 bool load_config(Config *config, const char *config_path){
 	config->default_config = false;
-	config->default_config = true;
 	config->default_source = true;
 	config->default_source_pos = true;
 	config->default_receiver = true;
@@ -84,6 +84,10 @@ bool load_config(Config *config, const char *config_path){
 		else if(!strcmp(line_split, "max_vel")){
 			line_split = strtok(NULL, " ");
 			config->max_vel = atoi(line_split);
+		}
+		else if(!strcmp(line_split, "r")){
+			line_split = strtok(NULL, " ");
+			config->r = atof(line_split);
 		}
 		else if(!strcmp(line_split, "n_sources")){
 			line_split = strtok(NULL, " ");
