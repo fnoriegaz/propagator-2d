@@ -149,7 +149,7 @@ void set_receivers_default(Receiver *receiver, Config *config){
 
 	for(int x=0;x<config->n_receivers;x++){
 		receiver->h_pos[x] = x + config->cpml_width;
-		receiver->h_pos[x+config->n_receivers] = config->rows/2;
+		receiver->h_pos[x+config->n_receivers] = config->cpml_width + 4;
 	}
 
 	cudaMemcpy(receiver->d_pos,receiver->h_pos,2*config->n_receivers*sizeof(integer_t),cudaMemcpyHostToDevice);
@@ -158,7 +158,7 @@ void set_receivers_default(Receiver *receiver, Config *config){
 void set_source_default(Source *source, Config *config){
 
 	source->pos[0] = config->cols / 2;
-	source->pos[1] = config->rows / 2;
+	source->pos[1] = config->cpml_width + 4;
 
 	real_t t_shifted = 2.0 / config->freq;
 	for(int t=0;t<config->timesamples;t++){
