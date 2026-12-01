@@ -147,13 +147,13 @@ void initialize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiv
 		set_source_default(srcs, config);
 	}
 	else{
-		set_source_default(srcs, config);
+		set_source(srcs, config);
 	}
 	if(config->default_receiver){
 		set_receivers_default(recvs, config);
 	}
 	else{
-		set_receivers_default(recvs, config);
+		set_receivers(recvs, config);
 	}
 }
 
