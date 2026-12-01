@@ -32,3 +32,20 @@ bool load_binary_generic(const char *filename, real_t *data, integer_t size){
 	return true;
 }
 
+bool load_binary_generic(const char *filename, integer_t *data, integer_t size){
+	printf("Trying to read: %f Gib\n",(float)size*4/1000000000);
+	size_t err;
+	FILE *fid = fopen(filename, "rb");
+	if(!fid || fid == NULL){
+		printf("Error while reading the file %s\n",filename);
+		return false;
+	}
+	err = fread(data, sizeof(integer_t), size, fid);
+	fclose(fid);
+	if(err != size){
+		printf("Error! read only %d elements instead of expected %d\n",err,size);
+		exit(-1);
+	}
+	return true;
+}
+

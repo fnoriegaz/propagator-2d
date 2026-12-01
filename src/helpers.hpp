@@ -48,3 +48,7 @@ void set_models_default(Models *models, Config *config);
 void set_receivers_default(Receiver *receiver, Config *config);
 
 void set_source_default(Source *source, Config *config);
+
+void set_source(Source *source, Config *config);
+
+void set_receivers(Receiver *receivers, Config *config);

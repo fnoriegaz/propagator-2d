@@ -182,6 +182,16 @@ void set_models_default(Models *models, Config *config){
 	std::cout << "Models set to default water...\n";
 }
 
+void set_source(Source *source, Config *config){
+	bool loaded_wavelet = load_binary_generic((const char *)config->source_file, source->wavelet, config->timesamples);
+	bool loaded_src_pos = load_binary_generic((const char *)config->srcs_positions_file, source->pos, 2*config->n_sources);
+}
+
+void set_receivers(Receiver *receivers, Config *config){
+	bool loaded_recvs = load_binary_generic((const char *)config->recvs_positions_file, receivers->h_pos, 2*config->n_receivers);
+	cudaMemcpy(receivers->d_pos, receivers->h_pos, 2*config->n_receivers*sizeof(integer_t), cudaMemcpyHostToDevice);
+}
+
 bool set_models(Models *models, Config *config){
 
 	print_config(config);
