@@ -129,39 +129,71 @@ bool load_config(Config *config, const char *config_path){
 	return true;
 }
 
-void initialize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver *recvs, Config *config){
+bool initialize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver *recvs, Config *config){
 
-	init_cpml(cpml, config);
-	init_models(models, config);
-	init_fields(fields, config);
-	init_source(srcs, config);
-	init_receiver(recvs, config);
+	if(!init_cpml(cpml, config)){
+		std::cout << "Failed to init cpml\n";
+		return false;
+	}
+	else if(!init_models(models, config)){
+		std::cout << "Failed to init models\n";
+		return false;
+	}
+	else if(!init_fields(fields, config)){
+		std::cout << "Failed to init fields\n";
+		return false;
+	}
+	else if(!init_source(srcs, config)){
+		std::cout << "Failed to init sources\n";
+		return false;
+	}
+	else if(!init_receiver(recvs, config)){
+		std::cout << "Failed to init receivers\n";
+		return false;
+	}
 
 	if(config->default_config){
-		set_models_default(models, config);
+		if(!set_models_default(models, config)){
+			std::cout << "Failed to set default models\n";
+			return false;
+		}
 	}
-	else{
-		set_models(models, config);
+	else if(!set_models(models, config)){
+		std::cout << "Failed to set models\n";
+		return false;
 	}
+	
 	if(config->default_source){
-		set_source_default(srcs, config);
+		if(!set_source_default(srcs, config)){
+			std::cout << "Failed to set default source\n";
+			return false;
+		}
 	}
-	else{
-		set_source(srcs, config);
+	else if(!set_source(srcs, config)){
+		std::cout << "Failed to set source\n";
+		return false;
 	}
+
 	if(config->default_receiver){
-		set_receivers_default(recvs, config);
+		if(!set_receivers_default(recvs, config)){
+			std::cout << "Failed to set default receiver\n";
+			return false;
+		}
 	}
-	else{
-		set_receivers(recvs, config);
+	else if(!set_receivers(recvs, config)){
+		std::cout << "Failed to set receivers\n";
+		return false;
 	}
+
+	return true;
 }
 
-void save_gather(const char *filename, Receiver *receiver, Config *config){
+bool save_gather(const char *filename, Receiver *receiver, Config *config){
 	save_binary_generic(filename, receiver->h_gather, config->timesamples*config->n_receivers);
+	return true;
 }
 
-void finalize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver *recvs, Config *config){
+bool finalize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver *recvs, Config *config){
 	
 	std::cout <<"Finalizing...\n";
 	clean_cpml(cpml);
@@ -171,6 +203,7 @@ void finalize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver
 	clean_receiver(recvs);
 
 	std::cout << "Finalize completed\n";
+	return true;
 }
 }
 

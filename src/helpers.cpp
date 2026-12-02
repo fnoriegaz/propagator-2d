@@ -19,7 +19,7 @@ void print_config(Config *config){
 	<< ", density path: " << config->density_file << std::endl;
 }
 
-void init_config_default(Config *config, ...){
+bool init_config_default(Config *config, ...){
 	config->rows = 256;
 	config->cols = 256;
 	config->timesamples = 3000;
@@ -36,9 +36,11 @@ void init_config_default(Config *config, ...){
 
 	config->velocity_file = (char *)"default";
 	config->density_file = (char *)"default";
+	
+	return true;
 }
 
-void init_models(Models *models, Config *config){
+bool init_models(Models *models, Config *config){
 
 	models->h_velocity = (real_t *)calloc(config->cols*config->rows, sizeof(real_t));
 	models->h_density = (real_t *)calloc(config->cols*config->rows, sizeof(real_t));
@@ -48,9 +50,10 @@ void init_models(Models *models, Config *config){
 
 	cudaMemset(models->d_velocity, 0x00, config->rows*config->cols*sizeof(real_t));
 	cudaMemset(models->d_density, 0x00, config->rows*config->cols*sizeof(real_t));
+	return true;
 }
 
-void init_fields(Fields *fields, Config *config){
+bool init_fields(Fields *fields, Config *config){
 	cudaMalloc((void **)&fields->p, config->rows*config->cols*sizeof(real_t));
 	cudaMalloc((void **)&fields->vel_x, config->rows*config->cols*sizeof(real_t));
 	cudaMalloc((void **)&fields->vel_z, config->rows*config->cols*sizeof(real_t));
@@ -67,9 +70,10 @@ void init_fields(Fields *fields, Config *config){
 	cudaMemset(fields->psi_z, 0x00, config->rows*config->cols*sizeof(real_t));
 	cudaMemset(fields->psi_vel_x, 0x00, config->rows*config->cols*sizeof(real_t));
 	cudaMemset(fields->psi_vel_z, 0x00, config->rows*config->cols*sizeof(real_t));
+	return true;
 }
 
-void init_cpml(CPML *cpml, Config *config){
+bool init_cpml(CPML *cpml, Config *config){
 	cudaMalloc((void **)&cpml->ax, config->cols*sizeof(real_t));
 	cudaMalloc((void **)&cpml->bx, config->cols*sizeof(real_t));
 	cudaMalloc((void **)&cpml->az, config->rows*sizeof(real_t));
@@ -79,16 +83,18 @@ void init_cpml(CPML *cpml, Config *config){
 	cudaMemset(cpml->bx, 0x00, config->cols*sizeof(real_t));
 	cudaMemset(cpml->az, 0x00, config->rows*sizeof(real_t));
 	cudaMemset(cpml->bz, 0x00, config->rows*sizeof(real_t));
+	return true;
 }
 
-void init_source(Source *source, Config *config){
+bool init_source(Source *source, Config *config){
 	source->pos = (integer_t *)calloc(2*config->n_sources, sizeof(integer_t));
 	source->wavelet = (real_t *)calloc(config->timesamples, sizeof(real_t));
+	return true;
 
 }
 
 
-void init_receiver(Receiver *receiver, Config *config){
+bool init_receiver(Receiver *receiver, Config *config){
 
 	receiver->h_pos = (integer_t *)calloc(2*config->n_receivers, sizeof(integer_t));
 	receiver->h_gather = (real_t *)calloc(config->timesamples*config->n_receivers, sizeof(real_t));
@@ -96,6 +102,7 @@ void init_receiver(Receiver *receiver, Config *config){
 	cudaMalloc((void **)&receiver->d_pos, 2*config->n_receivers*sizeof(integer_t));
 	cudaMalloc((void **)&receiver->d_gather, config->timesamples*config->n_receivers*sizeof(real_t));
 
+	return true;
 }
 
 void clean_models(Models *models){
@@ -145,7 +152,7 @@ void clean_receiver(Receiver *receiver){
 	cudaFree(receiver->d_gather);
 }
 
-void set_receivers_default(Receiver *receiver, Config *config){
+bool set_receivers_default(Receiver *receiver, Config *config){
 
 	for(int x=0;x<config->n_receivers;x++){
 		receiver->h_pos[x] = x + config->cpml_width;
@@ -153,9 +160,11 @@ void set_receivers_default(Receiver *receiver, Config *config){
 	}
 
 	cudaMemcpy(receiver->d_pos,receiver->h_pos,2*config->n_receivers*sizeof(integer_t),cudaMemcpyHostToDevice);
+
+	return true;
 }
 
-void set_source_default(Source *source, Config *config){
+bool set_source_default(Source *source, Config *config){
 
 	source->pos[0] = config->cols / 2;
 	source->pos[1] = config->cpml_width + 4;
@@ -167,9 +176,10 @@ void set_source_default(Source *source, Config *config){
 		source->wavelet[t] = (1 - 2 * alpha) * exp(-alpha);
 	}
 
+	return true;
 }
 
-void set_models_default(Models *models, Config *config){
+bool set_models_default(Models *models, Config *config){
 	//fallback to default water model.
 	for(integer_t c=0;c<config->rows*config->cols;c++){
 		models->h_velocity[c] = 1500.0;
@@ -180,16 +190,29 @@ void set_models_default(Models *models, Config *config){
 	cudaMemcpy(models->d_density, models->h_density, config->rows*config->cols*sizeof(real_t), cudaMemcpyHostToDevice);
 
 	std::cout << "Models set to default water...\n";
+	return true;
 }
 
-void set_source(Source *source, Config *config){
+bool set_source(Source *source, Config *config){
 	bool loaded_wavelet = load_binary_generic((const char *)config->source_file, source->wavelet, config->timesamples);
+	if(!loaded_wavelet){
+		return false;
+	}
 	bool loaded_src_pos = load_binary_generic((const char *)config->srcs_positions_file, source->pos, 2*config->n_sources);
+	if(!loaded_src_pos){
+		return false;
+	}
+
+	return true;
 }
 
-void set_receivers(Receiver *receivers, Config *config){
+bool set_receivers(Receiver *receivers, Config *config){
 	bool loaded_recvs = load_binary_generic((const char *)config->recvs_positions_file, receivers->h_pos, 2*config->n_receivers);
+	if(!loaded_recvs){
+		return false;
+	}
 	cudaMemcpy(receivers->d_pos, receivers->h_pos, 2*config->n_receivers*sizeof(integer_t), cudaMemcpyHostToDevice);
+	return true;
 }
 
 bool set_models(Models *models, Config *config){

@@ -5,7 +5,7 @@
 
 
 namespace Propagator{
-void propagate(Models *models, Fields *fields, CPML *cpml, Source *source, Receiver *receivers, Config *config){
+bool propagate(Models *models, Fields *fields, CPML *cpml, Source *source, Receiver *receivers, Config *config){
 	std::cout << "propagating...\n";
 
 	dim3 tpb(TPBX,TPBY,1);
@@ -39,5 +39,7 @@ void propagate(Models *models, Fields *fields, CPML *cpml, Source *source, Recei
 
 	cudaMemcpy(receivers->h_gather, receivers->d_gather, config->n_receivers*config->timesamples*sizeof(real_t), cudaMemcpyDeviceToHost);
 	CUDA_CHECK_CALL(cudaGetLastError());
+
+	return true;
 }
 }

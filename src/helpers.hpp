@@ -19,17 +19,17 @@
 
 void print_config(Config *config);
 
-void init_config_default(Config *config, ...);
+bool init_config_default(Config *config, ...);
 
-void init_models(Models *models, Config *config);
+bool init_models(Models *models, Config *config);
 
-void init_fields(Fields *fields, Config *config);
+bool init_fields(Fields *fields, Config *config);
 
-void init_cpml(CPML *cpml, Config *config);
+bool init_cpml(CPML *cpml, Config *config);
 
-void init_source(Source *source, Config *config);
+bool init_source(Source *source, Config *config);
 
-void init_receiver(Receiver *receiver, Config *config);
+bool init_receiver(Receiver *receiver, Config *config);
 
 void clean_models(Models *models);
 
@@ -43,12 +43,12 @@ void clean_receiver(Receiver *receiver);
 
 bool set_models(Models *models, Config *config);
 
-void set_models_default(Models *models, Config *config);
+bool set_models_default(Models *models, Config *config);
 
-void set_receivers_default(Receiver *receiver, Config *config);
+bool set_receivers_default(Receiver *receiver, Config *config);
 
-void set_source_default(Source *source, Config *config);
+bool set_source_default(Source *source, Config *config);
 
-void set_source(Source *source, Config *config);
+bool set_source(Source *source, Config *config);
 
-void set_receivers(Receiver *receivers, Config *config);
+bool set_receivers(Receiver *receivers, Config *config);
