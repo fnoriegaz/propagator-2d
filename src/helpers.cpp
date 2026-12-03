@@ -43,7 +43,16 @@ bool init_config_default(Config *config, ...){
 bool init_models(Models *models, Config *config){
 
 	models->h_velocity = (real_t *)calloc(config->cols*config->rows, sizeof(real_t));
+	if(models->h_velocity == NULL){
+		std::cout << "Could not allocate models->h_velocity\n";
+		return false;
+	}
 	models->h_density = (real_t *)calloc(config->cols*config->rows, sizeof(real_t));
+	if(models->h_velocity == NULL){
+		free(models->h_velocity);
+		std::cout << "Could not allocate models->h_density\n";
+		return false;
+	}
 
 	cudaMalloc((void **)&models->d_velocity, config->rows*config->cols*sizeof(real_t));
 	cudaMalloc((void **)&models->d_density, config->rows*config->cols*sizeof(real_t));

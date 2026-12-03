@@ -131,12 +131,21 @@ bool load_config(Config *config, const char *config_path){
 
 bool initialize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver *recvs, Config *config){
 
-	if(!init_cpml(cpml, config)){
-		std::cout << "Failed to init cpml\n";
+	bool models_ok = false, fields_ok = false, cpml_ok = false, srcs_ok = false, recvs_ok = false;
+	auto lambda_cleanup = [&](){
+		if(models_ok) clean_models(models);
+		if(fields_ok) clean_fields(fields);
+		if(cpml_ok) clean_cpml(cpml);
+		if(srcs_ok) clean_source(srcs);
+		if(recvs_ok) clean_receiver(recvs);
+	};
+
+	if(!init_models(models, config)){
+		std::cout << "Failed to init models\n";
 		return false;
 	}
-	else if(!init_models(models, config)){
-		std::cout << "Failed to init models\n";
+	else if(!init_cpml(cpml, config)){
+		std::cout << "Failed to init cpml\n";
 		return false;
 	}
 	else if(!init_fields(fields, config)){
