@@ -14,7 +14,17 @@
 #include "propagator/propagator.h"
 
 
+bool check_line_split(char *line_split, const char *arg){
+	if(line_split == NULL){
+		std::cout << "Value for Argument " << arg << " not found\n";
+		return false;
+	}
+	return true;
+}
+
 namespace Propagator{
+
+
 bool load_config_default(Config *config){
 
 	init_config_default(config);
@@ -51,72 +61,123 @@ bool load_config(Config *config, const char *config_path){
 		char *line_split = strtok(lineptr_copy, " ");
 		if(!strcmp(line_split, "inline")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "inline")){
+				return false;
+			}
 			config->cols = atoi(line_split);
 		}
 		else if(!strcmp(line_split, "depth")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "depth")){
+				return false;
+			}
 			config->rows = atoi(line_split);
 		}
 		else if(!strcmp(line_split, "dx")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "dx")){
+				return false;
+			}
 			config->dx = atof(line_split);
 		}
 		else if(!strcmp(line_split, "dz")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "dz")){
+				return false;
+			}
 			config->dz = atof(line_split);
 		}
 		else if(!strcmp(line_split, "dt")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "dt")){
+				return false;
+			}
 			config->dt = atof(line_split);
 		}
 		else if(!strcmp(line_split, "freq")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "freq")){
+				return false;
+			}
 			config->freq = atof(line_split);
 		}
 		else if(!strcmp(line_split, "timesamples")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "timesamples")){
+				return false;
+			}
 			config->timesamples = atoi(line_split);
 		}
 		else if(!strcmp(line_split, "cpml")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "cpml")){
+				return false;
+			}
 			config->cpml_width = atoi(line_split);
 		}
 		else if(!strcmp(line_split, "max_vel")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "max_vel")){
+				return false;
+			}
 			config->max_vel = atoi(line_split);
 		}
 		else if(!strcmp(line_split, "r")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "r")){
+				return false;
+			}
 			config->r = atof(line_split);
 		}
 		else if(!strcmp(line_split, "n_sources")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "n_sourcesinline")){
+				return false;
+			}
 			config->n_sources = atoi(line_split);
 		}
 		else if(!strcmp(line_split, "n_receivers")){
 			line_split = strtok(NULL, " ");
+			if(!check_line_split(line_split, "n_receivers")){
+				return false;
+			}
 			config->n_receivers = atoi(line_split);
 		}
 		else if(!strcmp(line_split, "velocity_file")){
 			line_split = strtok(NULL, " \t\r\n");
+			if(!check_line_split(line_split, "velocity_file")){
+				return false;
+			}
 			config->velocity_file = strdup(line_split);
 		}
 		else if(!strcmp(line_split, "density_file")){
 			line_split = strtok(NULL, " \t\r\n");
+			if(!check_line_split(line_split, "density_file")){
+				return false;
+			}
 			config->density_file = strdup(line_split);
 		}
 		else if(!strcmp(line_split, "source_file")){
 			line_split = strtok(NULL, " \t\r\n");
+			if(!check_line_split(line_split, "source_file")){
+				return false;
+			}
 			config->default_source = false;
 			config->source_file = strdup(line_split);
 		}
 		else if(!strcmp(line_split, "srcs_positions_file")){
 			line_split = strtok(NULL, " \t\r\n");
+			if(!check_line_split(line_split, "srcs_positions_file")){
+				return false;
+			}
 			config->default_source_pos = false;
 			config->srcs_positions_file = strdup(line_split);
 		}
 		else if(!strcmp(line_split, "recvs_positions_file")){
 			line_split = strtok(NULL, " \t\r\n");
+			if(!check_line_split(line_split, "recvs_positions_file")){
+				return false;
+			}
 			config->default_receiver = false;
 			config->recvs_positions_file = strdup(line_split);
 		}
@@ -131,6 +192,8 @@ bool load_config(Config *config, const char *config_path){
 
 bool initialize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiver *recvs, Config *config){
 
+	//create a lambda to handle memory deallocation per different struct type as lon as it reserved
+	//memory blocks. 
 	bool models_ok = false, fields_ok = false, cpml_ok = false, srcs_ok = false, recvs_ok = false;
 	auto lambda_cleanup = [&](){
 		if(models_ok) clean_models(models);
@@ -139,57 +202,73 @@ bool initialize(Models *models, Fields *fields, CPML *cpml, Source *srcs, Receiv
 		if(srcs_ok) clean_source(srcs);
 		if(recvs_ok) clean_receiver(recvs);
 	};
-
 	if(!init_models(models, config)){
 		std::cout << "Failed to init models\n";
+		lambda_cleanup();
 		return false;
 	}
-	else if(!init_cpml(cpml, config)){
+	models_ok = true;
+	if(!init_cpml(cpml, config)){
 		std::cout << "Failed to init cpml\n";
+		lambda_cleanup();
 		return false;
 	}
-	else if(!init_fields(fields, config)){
+	cpml_ok = true;
+	if(!init_fields(fields, config)){
 		std::cout << "Failed to init fields\n";
+		lambda_cleanup();
 		return false;
 	}
-	else if(!init_source(srcs, config)){
+	fields_ok = true;
+	if(!init_source(srcs, config)){
 		std::cout << "Failed to init sources\n";
+		lambda_cleanup();
 		return false;
 	}
-	else if(!init_receiver(recvs, config)){
+	srcs_ok = true;
+	if(!init_receiver(recvs, config)){
+		lambda_cleanup();
 		std::cout << "Failed to init receivers\n";
 		return false;
 	}
+	recvs_ok = true;
 
+	// login to initialize default or custom  config, models, source and receivers geometry.
 	if(config->default_config){
 		if(!set_models_default(models, config)){
+			lambda_cleanup();
 			std::cout << "Failed to set default models\n";
 			return false;
 		}
 	}
 	else if(!set_models(models, config)){
+		lambda_cleanup();
 		std::cout << "Failed to set models\n";
 		return false;
 	}
 	
 	if(config->default_source){
 		if(!set_source_default(srcs, config)){
+			lambda_cleanup();
 			std::cout << "Failed to set default source\n";
 			return false;
 		}
 	}
 	else if(!set_source(srcs, config)){
+		lambda_cleanup();
 		std::cout << "Failed to set source\n";
 		return false;
 	}
 
 	if(config->default_receiver){
 		if(!set_receivers_default(recvs, config)){
+			lambda_cleanup();
 			std::cout << "Failed to set default receiver\n";
 			return false;
 		}
 	}
 	else if(!set_receivers(recvs, config)){
+		lambda_cleanup();
 		std::cout << "Failed to set receivers\n";
 		return false;
 	}

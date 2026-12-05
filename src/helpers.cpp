@@ -19,7 +19,7 @@ void print_config(Config *config){
 	<< ", density path: " << config->density_file << std::endl;
 }
 
-bool init_config_default(Config *config, ...){
+bool init_config_default(Config *config){
 	config->rows = 256;
 	config->cols = 256;
 	config->timesamples = 3000;
@@ -48,56 +48,90 @@ bool init_models(Models *models, Config *config){
 		return false;
 	}
 	models->h_density = (real_t *)calloc(config->cols*config->rows, sizeof(real_t));
-	if(models->h_velocity == NULL){
+	if(models->h_density == NULL){
 		free(models->h_velocity);
 		std::cout << "Could not allocate models->h_density\n";
 		return false;
 	}
 
 	cudaMalloc((void **)&models->d_velocity, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&models->d_density, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 
 	cudaMemset(models->d_velocity, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(models->d_density, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	return true;
 }
 
 bool init_fields(Fields *fields, Config *config){
 	cudaMalloc((void **)&fields->p, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&fields->vel_x, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&fields->vel_z, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&fields->psi_x, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&fields->psi_z, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&fields->psi_vel_x, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&fields->psi_vel_z, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 
 	
 	cudaMemset(fields->p, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(fields->vel_x, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(fields->vel_z, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(fields->psi_x, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(fields->psi_z, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(fields->psi_vel_x, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(fields->psi_vel_z, 0x00, config->rows*config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	return true;
 }
 
 bool init_cpml(CPML *cpml, Config *config){
 	cudaMalloc((void **)&cpml->ax, config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&cpml->bx, config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&cpml->az, config->rows*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&cpml->bz, config->rows*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 
 	cudaMemset(cpml->ax, 0x00, config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(cpml->bx, 0x00, config->cols*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(cpml->az, 0x00, config->rows*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemset(cpml->bz, 0x00, config->rows*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	return true;
 }
 
 bool init_source(Source *source, Config *config){
 	source->pos = (integer_t *)calloc(2*config->n_sources, sizeof(integer_t));
+	if(source->pos == NULL){
+		std::cout << "Failed to allocate source->pos\n";
+		return false;
+	}
 	source->wavelet = (real_t *)calloc(config->timesamples, sizeof(real_t));
+	if(source->wavelet == NULL){
+		std::cout << "Failed to allocate source->wavelete\n";
+		return false;
+	}
 	return true;
 
 }
@@ -106,10 +140,21 @@ bool init_source(Source *source, Config *config){
 bool init_receiver(Receiver *receiver, Config *config){
 
 	receiver->h_pos = (integer_t *)calloc(2*config->n_receivers, sizeof(integer_t));
+	if(receiver->h_pos == NULL){
+		std::cout << "Failed to allocate receiver->h_pos\n";
+		return false;
+	}
 	receiver->h_gather = (real_t *)calloc(config->timesamples*config->n_receivers, sizeof(real_t));
+	if(receiver->h_gather == NULL){
+		free(receiver->h_pos);
+		std::cout << "Failed to allocate receiver->h_gather\n";
+		return false;
+	}
 
 	cudaMalloc((void **)&receiver->d_pos, 2*config->n_receivers*sizeof(integer_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMalloc((void **)&receiver->d_gather, config->timesamples*config->n_receivers*sizeof(real_t));
+	CUDA_CHECK_CALL(cudaGetLastError());
 
 	return true;
 }
@@ -169,6 +214,7 @@ bool set_receivers_default(Receiver *receiver, Config *config){
 	}
 
 	cudaMemcpy(receiver->d_pos,receiver->h_pos,2*config->n_receivers*sizeof(integer_t),cudaMemcpyHostToDevice);
+	CUDA_CHECK_CALL(cudaGetLastError());
 
 	return true;
 }
@@ -196,7 +242,9 @@ bool set_models_default(Models *models, Config *config){
 	}
 
 	cudaMemcpy(models->d_velocity, models->h_velocity, config->rows*config->cols*sizeof(real_t), cudaMemcpyHostToDevice);
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemcpy(models->d_density, models->h_density, config->rows*config->cols*sizeof(real_t), cudaMemcpyHostToDevice);
+	CUDA_CHECK_CALL(cudaGetLastError());
 
 	std::cout << "Models set to default water...\n";
 	return true;
@@ -221,6 +269,7 @@ bool set_receivers(Receiver *receivers, Config *config){
 		return false;
 	}
 	cudaMemcpy(receivers->d_pos, receivers->h_pos, 2*config->n_receivers*sizeof(integer_t), cudaMemcpyHostToDevice);
+	CUDA_CHECK_CALL(cudaGetLastError());
 	return true;
 }
 
@@ -235,12 +284,14 @@ bool set_models(Models *models, Config *config){
 		return false;
 	}
 	else if(!loaded_den){
-		std::cout << "Could not load the density model " << config->velocity_file << "\n";
+		std::cout << "Could not load the density model " << config->density_file<< "\n";
 		return false;
 	}
 
 	cudaMemcpy(models->d_velocity, models->h_velocity, config->rows*config->cols*sizeof(real_t), cudaMemcpyHostToDevice);
+	CUDA_CHECK_CALL(cudaGetLastError());
 	cudaMemcpy(models->d_density, models->h_density, config->rows*config->cols*sizeof(real_t), cudaMemcpyHostToDevice);
+	CUDA_CHECK_CALL(cudaGetLastError());
 
 	std::cout << "Models set correctly\n";
 	return true;

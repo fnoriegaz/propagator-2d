@@ -19,7 +19,7 @@
 
 void print_config(Config *config);
 
-bool init_config_default(Config *config, ...);
+bool init_config_default(Config *config);
 
 bool init_models(Models *models, Config *config);
 

@@ -5,13 +5,13 @@ void save_binary_generic(const char *filename, real_t *data, integer_t size){
 	FILE *fid = fopen(filename, "wb");
 	if(!fid || fid == NULL){
 		printf("Error while trying opening file %s\n",filename);
-		exit(-1);
+		exit(EXIT_FAILURE);
 	}
 	err = fwrite(data, sizeof(real_t), size, fid);
 	fclose(fid);
 	if(err != size){
 		printf("Error! written only %d elements instead of expected %d\n",err,size);
-		exit(-1);
+		exit(EXIT_FAILURE);
 	}
 }
 
@@ -27,7 +27,7 @@ bool load_binary_generic(const char *filename, real_t *data, integer_t size){
 	fclose(fid);
 	if(err != size){
 		printf("Error! read only %d elements instead of expected %d\n",err,size);
-		exit(-1);
+		exit(EXIT_FAILURE);
 	}
 	return true;
 }
@@ -44,7 +44,7 @@ bool load_binary_generic(const char *filename, integer_t *data, integer_t size){
 	fclose(fid);
 	if(err != size){
 		printf("Error! read only %d elements instead of expected %d\n",err,size);
-		exit(-1);
+		exit(EXIT_FAILURE);
 	}
 	return true;
 }
